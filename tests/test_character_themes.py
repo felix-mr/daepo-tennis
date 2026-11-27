@@ -1,4 +1,5 @@
-"""The 70 choices must have usable local art and build into saved schedules."""
+"""The 77 choices must have usable local art and build into saved schedules."""
+import hashlib
 import json
 import re
 import shutil
@@ -12,12 +13,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class CharacterThemesTest(unittest.TestCase):
-    def test_seventy_distinct_characters_have_local_art_and_matching_styles(self):
+    def test_seventy_seven_distinct_characters_have_local_art_and_matching_styles(self):
         catalog = json.loads((ROOT / 'data/character-catalog.json').read_text())
         self.assertEqual(len(catalog['series']), 7)
         seen = set()
         for series in catalog['series']:
-            self.assertEqual(len(series['characters']), 10)
+            self.assertEqual(len(series['characters']), 11)
             for character in series['characters']:
                 key = character['id']
                 self.assertNotIn(key, seen)
@@ -40,7 +41,27 @@ class CharacterThemesTest(unittest.TestCase):
                         self.assertIn(color, css)
                     self.assertIn('@media print', css)
                     self.assertTrue(character['imageSourceUrl'].startswith('https://'))
-        self.assertEqual(len(seen), 70)
+        self.assertEqual(len(seen), 77)
+
+    def test_new_characters_can_be_previewed_and_published(self):
+        added = {'todo', 'muichiro', 'kite', 'jean', 'crocodile', 'shikamaru', 'urahara'}
+        catalog = json.loads((ROOT / 'data/character-catalog.json').read_text())
+        builder = (ROOT / 'builder/index.html').read_text()
+        schedule = (ROOT / 'schedule/index.html').read_text()
+        rules = (ROOT / 'firebase/firestore.rules').read_text()
+        allow_line = next(line for line in rules.splitlines() if '&& d.theme in ' in line)
+        allowed = set(json.loads(allow_line.split(' in ', 1)[1].split(' && ', 1)[0]))
+        self.assertTrue(added <= allowed)
+        for series in catalog['series']:
+            for theme in series['characters']:
+                key = theme['id']
+                if key not in added:
+                    continue
+                with self.subTest(key=key):
+                    self.assertIn(theme['heroImage'], builder)
+                    self.assertIn(theme['heroImage'], schedule)
+                    self.assertEqual(hashlib.sha256((ROOT / theme['heroImage']).read_bytes()).hexdigest(),
+                                     theme['imageSha256'])
 
     def test_static_build_embeds_png_with_correct_mime(self):
         with tempfile.TemporaryDirectory() as directory:

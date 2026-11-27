@@ -1,0 +1,34 @@
+{
+  "name": "토키토 무이치로",
+  "romanizedName": "Muichirou Tokitou",
+  "palette": {
+    "primary": "#57bcb3",
+    "accent": "#cbfff2",
+    "background": "#0e262b"
+  },
+  "tagline": "가벼운 풋워크로 빈 코스를 찾다",
+  "sourceUrl": "https://kimetsu.com/anime/character/",
+  "characterSourceUrl": "https://anilist.co/character/136069",
+  "sourceName": "Muichirou Tokitou",
+  "imageSourceUrl": "https://s4.anilist.co/file/anilistcdn/character/large/b136069-6PLglx4tETUX.png",
+  "heroAlt": "토키토 무이치로 캐릭터 초상화",
+  "imageOrigin": "anilist-character-portrait",
+  "imageWidth": 230,
+  "imageHeight": 345,
+  "heroImage": "src/characters/muichiro.png",
+  "imageSha256": "44e443fda5af840c9da33e3f8ba8b9c864cde9f44b76b51c62b0b3ba397db6d9",
+  "seriesId": "demon-slayer",
+  "seriesName": "귀멸의 칼날",
+  "scene": {
+    "primary": "#57bcb3",
+    "accent": "#cbfff2",
+    "background": "#0e262b",
+    "pattern": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22160%22%20height%3D%22160%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%2357bcb3%22%20stroke-opacity%3D%22.075%22%20stroke-width%3D%221.2%22%3E%3Cpath%20d%3D%22M-40%2040q40-50%2080%200t80%200t80%200M-40%2080q40-50%2080%200t80%200t80%200M-40%20120q40-50%2080%200t80%200t80%200M-40%20160q40-50%2080%200t80%200t80%200%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
+    "name": "MUICHIROU TOKITOU"
+  },
+  "stylesheet": "themes/muichiro.css",
+  "eyebrow": "귀멸의 칼날 // DAEPO TENNIS",
+  "title": "대포클럽",
+  "accent": "토키토 무이치로",
+  "characterPortrait": true
+}

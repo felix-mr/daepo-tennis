@@ -204,6 +204,27 @@
           "imageHeight": 345,
           "heroImage": "src/characters/nanami.png",
           "imageSha256": "1647aa415e45d4dbca1c1928e1be101eebeca126a48f7263c77311b42939b25e"
+        },
+        {
+          "id": "todo",
+          "name": "토도 아오이",
+          "romanizedName": "Aoi Toudou",
+          "palette": {
+            "primary": "#bd7c48",
+            "accent": "#ffe0ac",
+            "background": "#2c1c17"
+          },
+          "tagline": "과감하게 들어가 흐름을 가져오다",
+          "sourceUrl": "https://jujutsukaisen.jp/character/",
+          "characterSourceUrl": "https://anilist.co/character/137975",
+          "sourceName": "Aoi Toudou",
+          "imageSourceUrl": "https://s4.anilist.co/file/anilistcdn/character/large/b137975-6TH7PiLWJaqy.png",
+          "heroAlt": "토도 아오이 캐릭터 초상화",
+          "imageOrigin": "anilist-character-portrait",
+          "imageWidth": 230,
+          "imageHeight": 345,
+          "heroImage": "src/characters/todo.png",
+          "imageSha256": "502034f7e360e9ffcac14c9ecb68795b097eb010f204ebfdbe459de4706916f5"
         }
       ]
     },
@@ -420,6 +441,27 @@
           "imageHeight": 345,
           "heroImage": "src/characters/muzan.jpg",
           "imageSha256": "4b60f446e436c154470e95df812d524ba3c27465b63f20ceedadcfd67ec326fc"
+        },
+        {
+          "id": "muichiro",
+          "name": "토키토 무이치로",
+          "romanizedName": "Muichirou Tokitou",
+          "palette": {
+            "primary": "#57bcb3",
+            "accent": "#cbfff2",
+            "background": "#0e262b"
+          },
+          "tagline": "가벼운 풋워크로 빈 코스를 찾다",
+          "sourceUrl": "https://kimetsu.com/anime/character/",
+          "characterSourceUrl": "https://anilist.co/character/136069",
+          "sourceName": "Muichirou Tokitou",
+          "imageSourceUrl": "https://s4.anilist.co/file/anilistcdn/character/large/b136069-6PLglx4tETUX.png",
+          "heroAlt": "토키토 무이치로 캐릭터 초상화",
+          "imageOrigin": "anilist-character-portrait",
+          "imageWidth": 230,
+          "imageHeight": 345,
+          "heroImage": "src/characters/muichiro.png",
+          "imageSha256": "44e443fda5af840c9da33e3f8ba8b9c864cde9f44b76b51c62b0b3ba397db6d9"
         }
       ]
     },
@@ -636,6 +678,27 @@
           "imageHeight": 345,
           "heroImage": "src/characters/neferpitou.png",
           "imageSha256": "00efbaf7e54d75cf5c70957cdb7c9b1476b62731e0ed42cfb7f85446628ec27b"
+        },
+        {
+          "id": "kite",
+          "name": "카이토",
+          "romanizedName": "Kite",
+          "palette": {
+            "primary": "#6f8dce",
+            "accent": "#d8e5ff",
+            "background": "#17223b"
+          },
+          "tagline": "매 포인트마다 새로운 공략을 꺼내다",
+          "sourceUrl": "https://www.ntv.co.jp/hunterhunter/character/index.html",
+          "characterSourceUrl": "https://anilist.co/character/20594",
+          "sourceName": "Kite",
+          "imageSourceUrl": "https://s4.anilist.co/file/anilistcdn/character/large/b20594-QQJBR3LYobbv.jpg",
+          "heroAlt": "카이토 캐릭터 초상화",
+          "imageOrigin": "anilist-character-portrait",
+          "imageWidth": 230,
+          "imageHeight": 358,
+          "heroImage": "src/characters/kite.jpg",
+          "imageSha256": "c989beda7d0291b9bd36cc103de15363003929536f6d5adf49b00a9621a8b4df"
         }
       ]
     },
@@ -852,6 +915,27 @@
           "imageHeight": 345,
           "heroImage": "src/characters/zeke.png",
           "imageSha256": "468d0e4284dd88432949afe725b76654dfe76036069b2bc4674d8f96aad2ae3c"
+        },
+        {
+          "id": "jean",
+          "name": "장 키르슈타인",
+          "romanizedName": "Jean Kirstein",
+          "palette": {
+            "primary": "#b5936b",
+            "accent": "#f4d9b3",
+            "background": "#30241a"
+          },
+          "tagline": "복식의 빈자리를 읽고 한 발 먼저 움직이다",
+          "sourceUrl": "https://shingeki.tv/final/character/",
+          "characterSourceUrl": "https://anilist.co/character/46498",
+          "sourceName": "Jean Kirstein",
+          "imageSourceUrl": "https://s4.anilist.co/file/anilistcdn/character/large/b46498-ritqAj9FW6jX.png",
+          "heroAlt": "장 키르슈타인 캐릭터 초상화",
+          "imageOrigin": "anilist-character-portrait",
+          "imageWidth": 230,
+          "imageHeight": 345,
+          "heroImage": "src/characters/jean.png",
+          "imageSha256": "3a0db60139c2c6addf1a077f249f87b85a9a5578aae089566d4e66152f71fa48"
         }
       ]
     },
@@ -1068,6 +1152,27 @@
           "imageHeight": 345,
           "heroImage": "src/characters/hancock.png",
           "imageSha256": "2ca81549495ccf688b58830c782d30524131fe18b1835a76c68157fe0f58f1c6"
+        },
+        {
+          "id": "crocodile",
+          "name": "크로커다일",
+          "romanizedName": "Crocodile",
+          "palette": {
+            "primary": "#bc9048",
+            "accent": "#ffe4a8",
+            "background": "#2e2414"
+          },
+          "tagline": "느린 공과 빠른 공으로 상대 리듬을 흔들다",
+          "sourceUrl": "https://one-piece.com/character/",
+          "characterSourceUrl": "https://anilist.co/character/2749",
+          "sourceName": "Crocodile",
+          "imageSourceUrl": "https://s4.anilist.co/file/anilistcdn/character/large/b2749-e8ebEBN1SlS2.png",
+          "heroAlt": "크로커다일 캐릭터 초상화",
+          "imageOrigin": "anilist-character-portrait",
+          "imageWidth": 230,
+          "imageHeight": 345,
+          "heroImage": "src/characters/crocodile.png",
+          "imageSha256": "676ba464ed45dc7222999aae006a312992dc59c738d026d643a7f80c819418da"
         }
       ]
     },
@@ -1284,6 +1389,27 @@
           "imageHeight": 345,
           "heroImage": "src/characters/madara.png",
           "imageSha256": "57ac95713d9beef45212a79ef06677b3b70584e205ece03de19254496ae259c9"
+        },
+        {
+          "id": "shikamaru",
+          "name": "나라 시카마루",
+          "romanizedName": "Shikamaru Nara",
+          "palette": {
+            "primary": "#879759",
+            "accent": "#edf4c6",
+            "background": "#222b18"
+          },
+          "tagline": "한 수 앞서 코트를 읽다",
+          "sourceUrl": "https://narutop99.naruto-official.com/en/archive/",
+          "characterSourceUrl": "https://anilist.co/character/2007",
+          "sourceName": "Shikamaru Nara",
+          "imageSourceUrl": "https://s4.anilist.co/file/anilistcdn/character/large/b2007-QaesJlIZDifj.jpg",
+          "heroAlt": "나라 시카마루 캐릭터 초상화",
+          "imageOrigin": "anilist-character-portrait",
+          "imageWidth": 230,
+          "imageHeight": 345,
+          "heroImage": "src/characters/shikamaru.jpg",
+          "imageSha256": "685933f7f87845f8a3fd9b7b49bac282dfd644a1d635390216b11f09065aa9dc"
         }
       ]
     },
@@ -1500,6 +1626,27 @@
           "imageHeight": 345,
           "heroImage": "src/characters/aizen.png",
           "imageSha256": "e7515d6d7c463b6a42da5d0af867103eeb7deabbbe003b59e7f19569516f242a"
+        },
+        {
+          "id": "urahara",
+          "name": "우라하라 키스케",
+          "romanizedName": "Kisuke Urahara",
+          "palette": {
+            "primary": "#719580",
+            "accent": "#e0f1be",
+            "background": "#192b21"
+          },
+          "tagline": "한 박자 늦춘 공으로 타이밍을 빼앗다",
+          "sourceUrl": "https://bleach-anime.com/character/",
+          "characterSourceUrl": "https://anilist.co/character/210",
+          "sourceName": "Kisuke Urahara",
+          "imageSourceUrl": "https://s4.anilist.co/file/anilistcdn/character/large/b210-mw01NrQfRjzT.png",
+          "heroAlt": "우라하라 키스케 캐릭터 초상화",
+          "imageOrigin": "anilist-character-portrait",
+          "imageWidth": 230,
+          "imageHeight": 345,
+          "heroImage": "src/characters/urahara.png",
+          "imageSha256": "e1e41c7e4d9447115cf9d0eb465ddaf760e80c06549344886f83146e10512267"
         }
       ]
     }

@@ -1,0 +1,34 @@
+{
+  "name": "토도 아오이",
+  "romanizedName": "Aoi Toudou",
+  "palette": {
+    "primary": "#bd7c48",
+    "accent": "#ffe0ac",
+    "background": "#2c1c17"
+  },
+  "tagline": "과감하게 들어가 흐름을 가져오다",
+  "sourceUrl": "https://jujutsukaisen.jp/character/",
+  "characterSourceUrl": "https://anilist.co/character/137975",
+  "sourceName": "Aoi Toudou",
+  "imageSourceUrl": "https://s4.anilist.co/file/anilistcdn/character/large/b137975-6TH7PiLWJaqy.png",
+  "heroAlt": "토도 아오이 캐릭터 초상화",
+  "imageOrigin": "anilist-character-portrait",
+  "imageWidth": 230,
+  "imageHeight": 345,
+  "heroImage": "src/characters/todo.png",
+  "imageSha256": "502034f7e360e9ffcac14c9ecb68795b097eb010f204ebfdbe459de4706916f5",
+  "seriesId": "jujutsu-kaisen",
+  "seriesName": "주술회전",
+  "scene": {
+    "primary": "#bd7c48",
+    "accent": "#ffe0ac",
+    "background": "#2c1c17",
+    "pattern": "url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22160%22%20height%3D%22160%22%20viewBox%3D%220%200%20160%20160%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23bd7c48%22%20stroke-opacity%3D%22.075%22%20stroke-width%3D%221.2%22%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2280%22%20r%3D%2262%22%2F%3E%3Ccircle%20cx%3D%2280%22%20cy%3D%2280%22%20r%3D%2245%22%2F%3E%3Cpath%20d%3D%22M80%205v26m0%2098v26M5%2080h26m98%200h26M26%2026l19%2019m70%2070%2019%2019M26%20134l19-19m70-70%2019-19%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\")",
+    "name": "AOI TOUDOU"
+  },
+  "stylesheet": "themes/todo.css",
+  "eyebrow": "주술회전 // DAEPO TENNIS",
+  "title": "대포클럽",
+  "accent": "토도 아오이",
+  "characterPortrait": true
+}
