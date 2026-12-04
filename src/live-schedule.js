@@ -2,7 +2,16 @@ const liveData = __LIVE_DATA__;
 const escapeLive = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const day = new URL(location.href).searchParams.get('date');
 let documentSchedule;
+const shareTools = document.getElementById('schedule-share-tools');
+document.getElementById('share-schedule').addEventListener('click', () => {
+  if (!shareTools.hidden && documentSchedule) void scheduleShare.open(documentSchedule);
+});
+function hideShare() {
+  shareTools.hidden = true;
+  scheduleShare.close();
+}
 function showRemoved(date, removed=true) {
+  hideShare();
   document.getElementById('live-content').hidden=true;
   document.getElementById('schedule-manage').hidden=true;
   const status=document.getElementById('live-status');status.hidden=false;
@@ -76,10 +85,16 @@ async function load() {
     await new Promise((resolve, reject) => { const link = document.createElement('link'); link.rel = 'stylesheet'; link.href = '../' + theme.stylesheet; link.onload = resolve; link.onerror = () => reject(Error('컨셉 화면을 불러오지 못했어요. 새로고침해 주세요.')); document.head.append(link); });
     mount(doc);
     document.getElementById('schedule-manage').hidden=false;
+    shareTools.hidden = false;
+    if (location.hash === '#share') {
+      history.replaceState(null, '', location.pathname + location.search);
+      void scheduleShare.open(doc);
+    }
     document.getElementById('delete-schedule').disabled=!navigator.onLine;
     await builderStore.watch(liveData.firebaseConfig,day,current=>{
       if(!current){showRemoved(day);return;}
       if(current.sourceDraftId!==documentSchedule.sourceDraftId){
+        hideShare();
         document.getElementById('live-content').hidden=true;document.getElementById('schedule-manage').hidden=true;
         const status=document.getElementById('live-status');status.hidden=false;
         status.innerHTML='대진표가 새로 만들어졌어요.<br><a class="archive-back deleted-action" href="?date='+encodeURIComponent(day)+'">최신 대진 다시 보기 →</a>';

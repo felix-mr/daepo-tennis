@@ -38,10 +38,10 @@ onmessage = event => {
     score = source('results.js') + '\n' + source('membership.js') + '\n' + source('scores.js')
     score = score.replace('__MEMBERSHIPS__', json.dumps(data['memberships'], ensure_ascii=False)).replace('__FIREBASE_CONFIG__', 'config').replace('__SCHEDULE_DATE__', 'day').replace('__MATCHES__', 'scoreMatches')
     mount = '\nfunction startScores(config, day, scoreMatches, sourceDraftId) {\n' + score + '\n}\n'
-    live_script = model + '\n' + store + '\n' + deletion + '\n' + mount + source('live-schedule.js').replace('__LIVE_DATA__', json.dumps(data, ensure_ascii=False))
+    live_script = model + '\n' + store + '\n' + deletion + '\n' + mount + source('schedule-share.js') + '\n' + source('live-schedule.js').replace('__LIVE_DATA__', json.dumps(data, ensure_ascii=False))
     live_css = (root / 'themes/club.css').read_text() + '\n' + source('scores.css') + '\n.lookup select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit}.shell>nav{margin-bottom:20px}[hidden]{display:none!important}'
     live_css += '\n.tag-uneven{color:#654389;background:#f0e8fa}'
-    live_css += '\n' + source('schedule-delete.css')
+    live_css += '\n' + source('schedule-delete.css') + '\n' + source('schedule-share.css')
     live_dir = root / 'schedule'
     live_dir.mkdir(exist_ok=True)
     live_dir.joinpath('index.html').write_text(source('live-schedule.html').replace('__CSS__', live_css).replace('__SCRIPT__', live_script))

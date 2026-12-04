@@ -41,7 +41,7 @@ function persist() {
 function invalidate() {
   if (worker) { worker.terminate(); worker = null; }
   draft = null; $('preview').hidden = true; $('generate').textContent = '대진 만들기'; $('editor').hidden = false;
-  $('saved-link').hidden = true; $('save-status').textContent = ''; message(''); updateButtons(); persist();
+  $('saved-link').hidden = $('saved-share').hidden = true; $('save-status').textContent = ''; message(''); updateButtons(); persist();
 }
 function available(id) { return state.availability[id] || { from: 0, to: 6 }; }
 function quotas() {
@@ -238,6 +238,7 @@ async function confirm() {
     const date = await builderStore.save(builderData.firebaseConfig, target);
     $('save-status').textContent = '대진 확정 완료. 점수는 확정된 대진표에서 입력하세요.';
     $('saved-link').href = '../schedule/?date=' + encodeURIComponent(date); $('saved-link').hidden = false;
+    $('saved-share').href = $('saved-link').href + '#share'; $('saved-share').hidden = false;
     if(!confirmed.has(date))confirmed.set(date, target);
     persist();
   } catch (error) {

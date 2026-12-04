@@ -1,0 +1,11 @@
+.schedule-share-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin:0 0 16px}
+.schedule-share-tools button,.schedule-share-actions button,.schedule-share-actions a,.schedule-share-head button{font:inherit;font-weight:750;cursor:pointer;border:1px solid #164b38;border-radius:9px;padding:9px 13px;text-decoration:none}
+.schedule-share-tools button,.schedule-share-actions button{background:#164b38;color:white}
+.schedule-share-head button,.schedule-share-actions a{background:white;color:#164b38}
+.schedule-share-dialog{box-sizing:border-box;width:min(560px,calc(100% - 24px));max-height:90vh;max-height:90dvh;overflow:auto;border:1px solid #d9e5db;border-radius:14px;background:#fff;color:#19352a;padding:16px}
+.schedule-share-dialog::backdrop{background:#12251fb0}
+.schedule-share-head,.schedule-share-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.schedule-share-head{justify-content:space-between}.schedule-share-head h2{font-size:1.25rem;margin:0}
+.schedule-share-dialog img{display:block;width:100%;height:auto;border:1px solid #d9e5db;border-radius:8px;margin:12px 0}
+.schedule-share-dialog [role="status"]{font-size:.9rem;margin:12px 0}
+@media print{.schedule-share-tools,.schedule-share-dialog{display:none!important}}
