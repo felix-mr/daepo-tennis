@@ -8,9 +8,9 @@ const builderScheduler = (() => {
     return prior + (forcedMixed || prior < 2 ? 0 : (prior - 1) * (prior + 3));
   }
   // A lower tuple is better: minimize opt-in unequal courts first, then
-  // avoidable long runs, cross-week diversity, and finally floor changes.
+  // avoidable long runs, excess same-day opponent meetings, recent diversity, and floor changes.
   function quality(doc, history = H.analyze(doc, doc.history)) {
-    let unevenDoubles = 0, longRuns = 0, forcedLongRuns = 0, floorChanges = 0, diversity = 0;
+    let unevenDoubles = 0, longRuns = 0, forcedLongRuns = 0, floorChanges = 0, diversity = 0, opponentExcess = 0;
     const mixed = {}, partners = new Map(), opponents = new Map();
     const forcedMixedKey = M.forcedMixedOpponentKey(doc);
     for (const id of doc.players) {
@@ -38,6 +38,7 @@ const builderScheduler = (() => {
       }
       for (const a of match.teamA) for (const b of match.teamB) {
         const k = M.key([a,b]), prior = opponents.get(k) || 0;
+        if (prior >= 2 && k !== forcedMixedKey) opponentExcess++;
         diversity += (history.opponent[k] || 0) * 4 + rematchCost(prior, k === forcedMixedKey);
         opponents.set(k, prior + 1);
       }
@@ -46,14 +47,15 @@ const builderScheduler = (() => {
         mixed[id] = (mixed[id] || 0) + 1;
       }
     }
-    return { unevenDoubles, avoidableLongRuns: longRuns, forcedLongRuns, historyDiversityCost: Math.round(diversity*1000)/1000, floorChanges };
+    return { unevenDoubles, avoidableLongRuns: longRuns, forcedLongRuns, opponentExcess, historyDiversityCost: Math.round(diversity*1000)/1000, floorChanges };
   }
   function better(a, b) {
     if (!b) return true;
     if ((a.unevenDoubles || 0) !== (b.unevenDoubles || 0)) return (a.unevenDoubles || 0) < (b.unevenDoubles || 0);
-    return a.avoidableLongRuns < b.avoidableLongRuns
-      || (a.avoidableLongRuns === b.avoidableLongRuns && (a.historyDiversityCost < b.historyDiversityCost
-      || (a.historyDiversityCost === b.historyDiversityCost && a.floorChanges < b.floorChanges)));
+    if (a.avoidableLongRuns !== b.avoidableLongRuns) return a.avoidableLongRuns < b.avoidableLongRuns;
+    if ((a.opponentExcess || 0) !== (b.opponentExcess || 0)) return (a.opponentExcess || 0) < (b.opponentExcess || 0);
+    return a.historyDiversityCost < b.historyDiversityCost
+      || (a.historyDiversityCost === b.historyDiversityCost && a.floorChanges < b.floorChanges);
   }
   function shuffle(list, random) {
     const out = [...list];
@@ -140,7 +142,7 @@ const builderScheduler = (() => {
         if (!activeRows[r].length) { output.push([[], [], [], []]); const found = round(r + 1); output.pop(); return found; }
         const candidates = [];
         for (const teams of getCovers(activeRows[r])) {
-          let cost = random() * 6, uneven = 0, valid = true;
+          let cost = random() * 6, uneven = 0, excess = 0, valid = true;
           for (let floor = 0; floor < 2 && valid; floor++) {
             const a = teams[floor * 2], b = teams[floor * 2 + 1];
             if (!a.length) continue;
@@ -162,7 +164,9 @@ const builderScheduler = (() => {
             }
             for (const p of a) for (const q of b) {
               const k = M.key([p,q]);
-              cost += rematchCost(opponents.get(k) || 0, k === forcedMixedKey) * 2 + (history.opponent[k] || 0) * 10;
+              const prior = opponents.get(k) || 0;
+              if (prior >= 2 && k !== forcedMixedKey) excess++;
+              cost += rematchCost(prior, k === forcedMixedKey) * 2 + (history.opponent[k] || 0) * 10;
             }
           }
           if (valid && input.lockedPairs.some(entry => {
@@ -171,9 +175,9 @@ const builderScheduler = (() => {
             const possibleLater = activeRows.slice(r + 1).filter(row => entry.players.every(id => row.includes(id))).length;
             return used + playsNow > targets.get(k) || used + playsNow + possibleLater < targets.get(k);
           })) valid = false;
-          if (valid) candidates.push({ teams, cost, uneven });
+          if (valid) candidates.push({ teams, cost, uneven, excess });
         }
-        candidates.sort((a, b) => a.uneven - b.uneven || a.cost - b.cost);
+        candidates.sort((a, b) => a.uneven - b.uneven || a.excess - b.excess || a.cost - b.cost);
         for (const { teams } of candidates.slice(0, 18)) {
           nodes++;
           const before = { floor: { ...lastFloor }, moves: { ...moves }, mixed: { ...mixed } };

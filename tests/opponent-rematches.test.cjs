@@ -50,3 +50,20 @@ test('does not make a structural claim if fixed uneven doubles may provide alter
     profiles:{...doc.profiles,[extra]:{name:'추가',gender:'male',memberType:'fixed'}}};
   assert.equal(M.forcedMixedOpponentKey(mayPlayUneven),null);
 });
+
+test('compares avoidable third-or-later encounters before recent history without breaking higher priorities', () => {
+  const genders = ['male','male','male','male'];
+  const doc = fixture(genders,4,false);
+  const forced = fixture(['female','male','female','male'],4,true,true);
+  const concentrated = S.quality(doc, emptyHistory);
+  assert.equal(concentrated.opponentExcess,8);
+  assert.equal(S.quality(fixture(genders,2,false), emptyHistory).opponentExcess,0);
+  // Four unavoidable woman-vs-woman meetings are not counted; the only
+  // other repeated pair is the fourth men's meeting, which counts twice.
+  assert.equal(S.quality(forced, emptyHistory).opponentExcess,2);
+  const improved = {...concentrated,opponentExcess:0,historyDiversityCost:concentrated.historyDiversityCost+10};
+  assert.equal(S.better(improved,concentrated),true);
+  assert.equal(S.better(concentrated,improved),false);
+  assert.equal(S.better({...improved,avoidableLongRuns:concentrated.avoidableLongRuns+1},concentrated),false);
+  assert.equal(S.better({...improved,unevenDoubles:1},concentrated),false);
+});
