@@ -183,11 +183,36 @@ function preview(doc) {
     }).join('');
     return '<article class="preview-round"><div class="preview-time">' + builderModel.time(480 + r * 30) + ' — ' + builderModel.time(510 + r * 30) + '</div><div class="preview-matches">' + cards + '</div><div class="preview-rests">' + (rest.length ? '휴식 · ' + rest.map(id => esc(playerLabel(id, doc))).join(' · ') : '참석 선수 모두 출전') + (ended.length ? ' / 종료 · ' + ended.map(id => esc(playerLabel(id, doc))).join(' · ') : '') + '</div></article>';
   }).join('');
+  // A player is flagged when their gender has both kinds of games today but they
+  // only got one kind (e.g. 혼복 0 · 여복 4), or their 혼복 count is 2+ away from a fair share.
+  const groupShare = Object.fromEntries(['male','female'].map(g => {
+    const ids = doc.players.filter(id => doc.profiles[id].gender === g && stats.rows[id].games);
+    const games = ids.reduce((n,id)=>n+stats.rows[id].games,0), mixed = ids.reduce((n,id)=>n+stats.rows[id].mixed,0);
+    return [g, games ? mixed / games : 0];
+  }));
+  const skewed = id => {
+    const row = stats.rows[id], share = groupShare[doc.profiles[id].gender];
+    if (!row.games || share === 0 || share === 1) return '';
+    if (row.mixed === 0 || row.mixed === row.games) return '한 종류만';
+    return Math.abs(row.mixed - row.games * share) >= 2 ? '혼복 치우침' : '';
+  };
+  const chip = (label, count, kind) => count ? '<span class="type-chip type-' + kind + '">' + label + ' ' + count + '</span>' : '';
   $('preview-players').innerHTML = doc.players.map(id => {
-    const row = stats.rows[id], window = doc.availability[id];
-    return '<article class="allocation-card"><strong>' + esc(playerLabel(id, doc)) + '</strong><p>' + row.games + '경기 · 남복 ' + row.men + ' / 혼복 ' + row.mixed + ' / 여복 ' + row.women + ' / 잡복 ' + (row.uneven || 0) + '</p><p>휴식 ' + row.rests.length + '회 · 층 이동 ' + row.floorChanges + '회</p><p>' + builderModel.time(480 + window.from * 30) + '–' + builderModel.time(480 + window.to * 30) + '</p></article>';
+    const row = stats.rows[id], window = doc.availability[id], flag = skewed(id);
+    return '<article class="allocation-card' + (flag ? ' is-skewed' : '') + '"><strong>' + esc(playerLabel(id, doc)) + '</strong><p class="type-chips">' + row.games + '경기 '
+      + chip('남복', row.men, 'men') + chip('혼복', row.mixed, 'mixed') + chip('여복', row.women, 'women') + chip('잡복', row.uneven || 0, 'uneven')
+      + (flag ? '<span class="skew-note">' + flag + '</span>' : '') + '</p><p>휴식 ' + row.rests.length + '회 · 층 이동 ' + row.floorChanges + '회</p><p>' + builderModel.time(480 + window.from * 30) + '–' + builderModel.time(480 + window.to * 30) + '</p></article>';
   }).join('');
-  $('preview-quality').textContent = doc.quality ? '유효 후보 ' + doc.quality.candidates + '개 비교 · 개인별 최소치를 넘는 3연속 구간 ' + doc.quality.avoidableLongRuns + '회' + (Number.isInteger(doc.quality.opponentExcess) ? ' · 동일 상대 3회째부터 ' + doc.quality.opponentExcess + '건' : '') + (Number.isFinite(doc.quality.typeImbalance) ? ' · 개인별 남복·여복·혼복 편차 ' + doc.quality.typeImbalance : '') + ' · 층 이동 합계 ' + doc.quality.floorChanges + '회 · 생성 시 참고 이력 ' + (doc.quality.historyCoverage?.count || 0) + '일' + (doc.quality.historyCoverage?.liveStatus === 'ready' ? ' (웹 확정 포함)' : ' (웹 확정 연결 미완료)') + '. 최근 파트너·상대·혼복 기회를 함께 고려했습니다. 시간 제한 탐색이며, 모든 연속 출전이 공동으로 회피 가능하다는 뜻이나 전역 최적해 보장은 아닙니다.' : '';
+  const q = doc.quality;
+  if (q) {
+    const items = [['3연속(피할 수 있던)', q.avoidableLongRuns + '회', q.avoidableLongRuns > 0],
+      ...(Number.isInteger(q.opponentExcess) ? [['같은 상대 3회째부터', q.opponentExcess + '건', q.opponentExcess > 0]] : []),
+      ...(Number.isFinite(q.typeImbalance) ? [['남복·여복·혼복 편차', String(Math.round(q.typeImbalance * 10) / 10), q.typeImbalance >= 4]] : []),
+      ['층 이동 합계', q.floorChanges + '회', false]];
+    $('preview-quality').innerHTML = '<ul class="quality-chips">' + items.map(([label, value, warn]) => '<li' + (warn ? ' class="warn"' : '') + '><span>' + esc(label) + '</span><b>' + esc(value) + '</b></li>').join('') + '</ul>'
+      + '<p class="hint">유효 후보 ' + q.candidates + '개 비교 · 참고 이력 ' + (q.historyCoverage?.count || 0) + '일' + (q.historyCoverage?.liveStatus === 'ready' ? '(웹 확정 포함)' : '(웹 확정 연결 미완료)')
+      + '. 최근 파트너·상대·혼복 기회를 함께 고려한 시간 제한 탐색이며 전역 최적해를 보장하지는 않습니다.</p>';
+  } else $('preview-quality').innerHTML = '';
   $('preview').hidden = false; $('editor').hidden = true; updateButtons(); $('preview').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 function generate() {
