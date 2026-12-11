@@ -73,7 +73,9 @@ test('opt-in preview restores only with matching state and counts uneven separat
   assert.equal(restored.element('preview').hidden,false);
   assert.equal(restored.run('draft.allowFixedUnevenDoubles'),true);
   assert.match(restored.element('preview-summary').textContent,/혼복 0.*잡복 2/);
-  assert.match(restored.element('preview-players').innerHTML,/혼복 0.*잡복 2/);
+  // Zero counts are hidden in person cards: uneven games show as 잡복, never as 혼복.
+  assert.match(restored.element('preview-players').innerHTML,/type-uneven">잡복 2</);
+  assert.doesNotMatch(restored.element('preview-players').innerHTML,/type-mixed/);
   assert.equal((restored.element('preview-rounds').innerHTML.match(/층 · 잡복/g)||[]).length,2);
   const changed={...original.snapshot(),allowFixedUnevenDoubles:false};
   const rejected=harness(changed,snapshot);
