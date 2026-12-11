@@ -1410,6 +1410,27 @@
           "imageHeight": 345,
           "heroImage": "src/characters/shikamaru.jpg",
           "imageSha256": "685933f7f87845f8a3fd9b7b49bac282dfd644a1d635390216b11f09065aa9dc"
+        },
+        {
+          "id": "guy",
+          "name": "마이트 가이",
+          "romanizedName": "Might Guy",
+          "palette": {
+            "primary": "#3f9a4c",
+            "accent": "#dcf4d6",
+            "background": "#0f2613"
+          },
+          "tagline": "청춘의 열정으로 마지막 공까지 쫓다",
+          "sourceUrl": "https://narutop99.naruto-official.com/en/archive/",
+          "characterSourceUrl": "https://anilist.co/character/307",
+          "sourceName": "Guy Might",
+          "imageSourceUrl": "https://s4.anilist.co/file/anilistcdn/character/large/b307-xieUEdhdTVwQ.png",
+          "heroAlt": "마이트 가이 캐릭터 초상화",
+          "imageOrigin": "anilist-character-portrait",
+          "imageWidth": 230,
+          "imageHeight": 345,
+          "heroImage": "src/characters/guy.png",
+          "imageSha256": "0e724b30d7c2150ddb95d0aa2ff8e62a3eb39a0bd86b9483130ee5d1010d9003"
         }
       ]
     },

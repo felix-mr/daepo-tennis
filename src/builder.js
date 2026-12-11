@@ -187,7 +187,7 @@ function preview(doc) {
     const row = stats.rows[id], window = doc.availability[id];
     return '<article class="allocation-card"><strong>' + esc(playerLabel(id, doc)) + '</strong><p>' + row.games + '경기 · 남복 ' + row.men + ' / 혼복 ' + row.mixed + ' / 여복 ' + row.women + ' / 잡복 ' + (row.uneven || 0) + '</p><p>휴식 ' + row.rests.length + '회 · 층 이동 ' + row.floorChanges + '회</p><p>' + builderModel.time(480 + window.from * 30) + '–' + builderModel.time(480 + window.to * 30) + '</p></article>';
   }).join('');
-  $('preview-quality').textContent = doc.quality ? '유효 후보 ' + doc.quality.candidates + '개 비교 · 개인별 최소치를 넘는 3연속 구간 ' + doc.quality.avoidableLongRuns + '회' + (Number.isInteger(doc.quality.opponentExcess) ? ' · 동일 상대 3회째부터 ' + doc.quality.opponentExcess + '건' : '') + ' · 층 이동 합계 ' + doc.quality.floorChanges + '회 · 생성 시 참고 이력 ' + (doc.quality.historyCoverage?.count || 0) + '일' + (doc.quality.historyCoverage?.liveStatus === 'ready' ? ' (웹 확정 포함)' : ' (웹 확정 연결 미완료)') + '. 최근 파트너·상대·혼복 기회를 함께 고려했습니다. 시간 제한 탐색이며, 모든 연속 출전이 공동으로 회피 가능하다는 뜻이나 전역 최적해 보장은 아닙니다.' : '';
+  $('preview-quality').textContent = doc.quality ? '유효 후보 ' + doc.quality.candidates + '개 비교 · 개인별 최소치를 넘는 3연속 구간 ' + doc.quality.avoidableLongRuns + '회' + (Number.isInteger(doc.quality.opponentExcess) ? ' · 동일 상대 3회째부터 ' + doc.quality.opponentExcess + '건' : '') + (Number.isFinite(doc.quality.typeImbalance) ? ' · 개인별 남복·여복·혼복 편차 ' + doc.quality.typeImbalance : '') + ' · 층 이동 합계 ' + doc.quality.floorChanges + '회 · 생성 시 참고 이력 ' + (doc.quality.historyCoverage?.count || 0) + '일' + (doc.quality.historyCoverage?.liveStatus === 'ready' ? ' (웹 확정 포함)' : ' (웹 확정 연결 미완료)') + '. 최근 파트너·상대·혼복 기회를 함께 고려했습니다. 시간 제한 탐색이며, 모든 연속 출전이 공동으로 회피 가능하다는 뜻이나 전역 최적해 보장은 아닙니다.' : '';
   $('preview').hidden = false; $('editor').hidden = true; updateButtons(); $('preview').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 function generate() {
@@ -208,6 +208,29 @@ function generate() {
     worker.onerror = () => { if (worker !== activeWorker) return; worker.terminate(); worker = null; $('editor').hidden = false; message('대진 생성에 실패했어요. 입력은 유지됩니다. 다시 만들어 주세요.'); updateButtons(); };
     worker.postMessage(input);
   } catch (error) { message(error.message); }
+}
+// Load a saved/edited draft file. The editor state is rebuilt from the file so
+// the same recovery check used for restored previews validates it: document
+// rules, today's roster and member profiles, and every editor condition.
+function importDraft(text) {
+  let doc;
+  try { doc = JSON.parse(text); } catch { throw Error('초안 파일(JSON)을 읽지 못했어요.'); }
+  if (!doc || typeof doc !== 'object' || !builderModel.validDate(doc.date || '')) throw Error('대진 초안 파일이 아닙니다.');
+  if (doc.sourceDraftId) throw Error('이미 확정된 대진 파일은 불러오지 않습니다.');
+  if (builderData.legacyDates.includes(doc.date) || confirmed.has(doc.date)) throw Error('이미 확정된 날짜의 대진은 바꾸지 않습니다.');
+  if (!builderData.themes[doc.theme]) throw Error('이 빌더에 없는 컨셉입니다: ' + doc.theme);
+  builderModel.validateDocument(doc);
+  const previous = state;
+  state = { ...fresh(), date: doc.date, theme: doc.theme, selected: [...doc.players],
+    guests: Object.fromEntries(doc.players.filter(id => !doc.fixedPlayerIds.includes(id)).map(id => [id, { name: doc.profiles[id].name, gender: doc.profiles[id].gender }])),
+    availability: structuredClone(doc.availability), quotas: { ...doc.quotas }, pairs: structuredClone(doc.lockedPairs),
+    avoidRests: doc.avoidConsecutiveRests, repeats: doc.allowPartnerRepeats, allowFixedUnevenDoubles: doc.allowFixedUnevenDoubles === true,
+    fillCourts: false, bonusIds: [], bonusManual: true };
+  fillCache = null; invalidate(); render();
+  let loaded = null;
+  try { loaded = builderStore.recoverSnapshot(builderStore.snapshotOf(state, doc), state, inputOf(), [...builderData.legacyDates, ...confirmed.keys()]); } catch {}
+  if (!loaded) { state = previous; fillCache = null; invalidate(); render(); throw Error('현재 회원 명단·이름·성별 또는 조건과 맞지 않아 불러오지 못했어요.'); }
+  draft = loaded; preview(draft); persist();
 }
 async function connect() {
   const attempt = ++connectionAttempt;
@@ -287,7 +310,13 @@ document.addEventListener('click', event => {
   else if (button.id === 'confirm') confirm();
   else if (button.id === 'clear-draft') { state = fresh();state.selected = roster();fillCache=null;invalidate();render(); }
   else if (button.id === 'download' && draft) { const payload = { ...draft }; delete payload.searchNodes; delete payload.history; const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })); const link = document.createElement('a'); link.href = url; link.download = 'daepo-' + draft.date + '-draft.json'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
+  else if (button.id === 'import-draft') $('import-file').click();
   else if (button.hasAttribute('data-retry')) connect();
+});
+$('import-file').addEventListener('change', async event => {
+  const file = event.target.files?.[0]; event.target.value = '';
+  if (!file || saving) return;
+  try { importDraft(await file.text()); } catch (error) { $('editor').hidden = false; message(error.message); }
 });
 $('guest-form').addEventListener('submit', event => {
   event.preventDefault();

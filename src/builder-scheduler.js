@@ -7,8 +7,50 @@ const builderScheduler = (() => {
   function rematchCost(prior, forcedMixed) {
     return prior + (forcedMixed || prior < 2 ? 0 : (prior - 1) * (prior + 3));
   }
+  // Personal match-type balance. Within each gender, compare everyone's 혼복
+  // count with their fair share of that gender's mixed slots (weighted by
+  // their own number of games). For men the complement is 남복, for women 여복,
+  // so one number captures the 남복/여복/혼복 mix. Zero means perfectly even.
+  function typeImbalance(doc) {
+    const rows = M.summary(doc).rows;
+    let total = 0;
+    for (const gender of ['male', 'female']) {
+      const ids = doc.players.filter(id => doc.profiles[id].gender === gender && rows[id].games);
+      const games = ids.reduce((n, id) => n + rows[id].games, 0);
+      if (!games) continue;
+      const share = ids.reduce((n, id) => n + rows[id].mixed, 0) / games;
+      for (const id of ids) total += (rows[id].mixed - rows[id].games * share) ** 2;
+    }
+    return Math.round(total * 1000) / 1000;
+  }
+  // Courts within a round are interchangeable for pairings, so the floor
+  // layout can be optimized exactly afterwards: at most 2^6 orientations.
+  // Keeps the per-person move limit and returns the input when it is already best.
+  function optimizeFloors(rounds, limit = 2) {
+    const moves = order => {
+      const last = {}, count = {};
+      order.forEach(row => row.forEach((team, i) => team.forEach(id => {
+        const floor = i < 2 ? 0 : 1;
+        if (Object.hasOwn(last, id) && last[id] !== floor) count[id] = (count[id] || 0) + 1;
+        last[id] = floor;
+      })));
+      const values = Object.values(count);
+      return { total: values.reduce((a, b) => a + b, 0), max: values.reduce((a, b) => Math.max(a, b), 0) };
+    };
+    const active = rounds.map((row, r) => row.some(team => team.length) ? r : -1).filter(r => r >= 0);
+    let best = rounds, bestMoves = moves(rounds);
+    if (bestMoves.max > limit) bestMoves = { total: Infinity, max: Infinity };
+    for (let mask = 1; mask < 1 << active.length; mask++) {
+      const order = rounds.map(row => row);
+      active.forEach((r, bit) => { if (mask & (1 << bit)) order[r] = [rounds[r][2], rounds[r][3], rounds[r][0], rounds[r][1]]; });
+      const value = moves(order);
+      if (value.max <= limit && value.total < bestMoves.total) { best = order; bestMoves = value; }
+    }
+    return best;
+  }
   // A lower tuple is better: minimize opt-in unequal courts first, then
-  // avoidable long runs, excess same-day opponent meetings, recent diversity, and floor changes.
+  // avoidable long runs, excess same-day opponent meetings, personal 남복/여복/혼복
+  // balance, recent diversity, and floor changes.
   function quality(doc, history = H.analyze(doc, doc.history)) {
     let unevenDoubles = 0, longRuns = 0, forcedLongRuns = 0, floorChanges = 0, diversity = 0, opponentExcess = 0;
     const mixed = {}, partners = new Map(), opponents = new Map();
@@ -47,13 +89,15 @@ const builderScheduler = (() => {
         mixed[id] = (mixed[id] || 0) + 1;
       }
     }
-    return { unevenDoubles, avoidableLongRuns: longRuns, forcedLongRuns, opponentExcess, historyDiversityCost: Math.round(diversity*1000)/1000, floorChanges };
+    return { unevenDoubles, avoidableLongRuns: longRuns, forcedLongRuns, opponentExcess, typeImbalance: typeImbalance(doc), historyDiversityCost: Math.round(diversity*1000)/1000, floorChanges };
   }
   function better(a, b) {
     if (!b) return true;
     if ((a.unevenDoubles || 0) !== (b.unevenDoubles || 0)) return (a.unevenDoubles || 0) < (b.unevenDoubles || 0);
     if (a.avoidableLongRuns !== b.avoidableLongRuns) return a.avoidableLongRuns < b.avoidableLongRuns;
     if ((a.opponentExcess || 0) !== (b.opponentExcess || 0)) return (a.opponentExcess || 0) < (b.opponentExcess || 0);
+    // Older saved qualities have no typeImbalance; treat them as unknown, not as perfect.
+    if (Number.isFinite(a.typeImbalance) && Number.isFinite(b.typeImbalance) && Math.abs(a.typeImbalance - b.typeImbalance) > 1e-9) return a.typeImbalance < b.typeImbalance;
     return a.historyDiversityCost < b.historyDiversityCost
       || (a.historyDiversityCost === b.historyDiversityCost && a.floorChanges < b.floorChanges);
   }
@@ -130,7 +174,7 @@ const builderScheduler = (() => {
       return coverCache.get(key);
     };
     function arrange(activeRows) {
-      const partnerCounts = new Map(), lastFloor = {}, moves = {}, mixed = {}, opponents = new Map();
+      const partnerCounts = new Map(), lastFloor = {}, moves = {}, mixed = {}, kinds = {}, opponents = new Map();
       const output = []; let arrangementNodes = 0;
       function round(r) {
         if (clock() >= deadline) { timedOut = true; return null; }
@@ -161,6 +205,8 @@ const builderScheduler = (() => {
               if ((moves[id] || 0) + change > 2) { valid = false; break; }
               cost += change * 12;
               if (kind === '혼복') cost += (mixed[id] || 0) * 9 + (history.mixed[id] || 0) * 5;
+              // Same-day type repeats (e.g. a fourth 여복 while 혼복 is still 0).
+              else if (kind !== '잡복') cost += (kinds[id]?.[kind] || 0) * 9;
             }
             for (const p of a) for (const q of b) {
               const k = M.key([p,q]);
@@ -180,7 +226,7 @@ const builderScheduler = (() => {
         candidates.sort((a, b) => a.uneven - b.uneven || a.excess - b.excess || a.cost - b.cost);
         for (const { teams } of candidates.slice(0, 18)) {
           nodes++;
-          const before = { floor: { ...lastFloor }, moves: { ...moves }, mixed: { ...mixed } };
+          const before = { floor: { ...lastFloor }, moves: { ...moves }, mixed: { ...mixed }, kinds: structuredClone(kinds) };
           const changedPairs = [], changedOpponents = [];
           for (let floor = 0; floor < 2; floor++) {
             const a = teams[floor * 2], b = teams[floor * 2 + 1];
@@ -191,6 +237,7 @@ const builderScheduler = (() => {
               moves[id] = (moves[id] || 0) + (Object.hasOwn(lastFloor, id) && lastFloor[id] !== floor ? 1 : 0);
               lastFloor[id] = floor;
               if (kind === '혼복') mixed[id] = (mixed[id] || 0) + 1;
+              kinds[id] = { ...kinds[id], [kind]: (kinds[id]?.[kind] || 0) + 1 };
             }
             for (const p of a) for (const q of b) { const k = M.key([p, q]); opponents.set(k, (opponents.get(k) || 0) + 1); changedOpponents.push(k); }
           }
@@ -198,8 +245,8 @@ const builderScheduler = (() => {
           const found = round(r + 1);
           output.pop();
           if (found) return found;
-          for (const object of [lastFloor, moves, mixed]) for (const k of Object.keys(object)) delete object[k];
-          Object.assign(lastFloor, before.floor); Object.assign(moves, before.moves); Object.assign(mixed, before.mixed);
+          for (const object of [lastFloor, moves, mixed, kinds]) for (const k of Object.keys(object)) delete object[k];
+          Object.assign(lastFloor, before.floor); Object.assign(moves, before.moves); Object.assign(mixed, before.mixed); Object.assign(kinds, before.kinds);
           for (const k of changedPairs) partnerCounts.set(k, partnerCounts.get(k) - 1);
           for (const k of changedOpponents) opponents.set(k, opponents.get(k) - 1);
           if (timedOut) return null;
@@ -263,7 +310,7 @@ const builderScheduler = (() => {
           return null;
         }
         const rounds = assign(0);
-        if (rounds) return M.documentOf(input, rounds);
+        if (rounds) return M.documentOf(input, optimizeFloors(rounds));
       }
       return null;
     };
@@ -290,6 +337,6 @@ const builderScheduler = (() => {
       note: '시간 제한 안에서 찾은 유효 대진을 비교했습니다. 연속 출전 최소치·전역 최적해를 보장하지 않습니다.' };
     return result;
   }
-  return { generate, quality, better };
+  return { generate, quality, better, typeImbalance, optimizeFloors };
 })();
 if (typeof module !== 'undefined') module.exports = builderScheduler;

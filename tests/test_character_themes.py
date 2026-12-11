@@ -1,4 +1,4 @@
-"""The 77 choices must have usable local art and build into saved schedules."""
+"""The 78 choices must have usable local art and build into saved schedules."""
 import hashlib
 import json
 import re
@@ -13,12 +13,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class CharacterThemesTest(unittest.TestCase):
-    def test_seventy_seven_distinct_characters_have_local_art_and_matching_styles(self):
+    def test_seventy_eight_distinct_characters_have_local_art_and_matching_styles(self):
         catalog = json.loads((ROOT / 'data/character-catalog.json').read_text())
         self.assertEqual(len(catalog['series']), 7)
         seen = set()
         for series in catalog['series']:
-            self.assertEqual(len(series['characters']), 11)
+            # Naruto gained Might Guy as a twelfth choice.
+            self.assertEqual(len(series['characters']), 12 if series['id'] == 'naruto' else 11)
             for character in series['characters']:
                 key = character['id']
                 self.assertNotIn(key, seen)
@@ -41,10 +42,10 @@ class CharacterThemesTest(unittest.TestCase):
                         self.assertIn(color, css)
                     self.assertIn('@media print', css)
                     self.assertTrue(character['imageSourceUrl'].startswith('https://'))
-        self.assertEqual(len(seen), 77)
+        self.assertEqual(len(seen), 78)
 
     def test_new_characters_can_be_previewed_and_published(self):
-        added = {'todo', 'muichiro', 'kite', 'jean', 'crocodile', 'shikamaru', 'urahara'}
+        added = {'todo', 'muichiro', 'kite', 'jean', 'crocodile', 'shikamaru', 'urahara', 'guy'}
         catalog = json.loads((ROOT / 'data/character-catalog.json').read_text())
         builder = (ROOT / 'builder/index.html').read_text()
         schedule = (ROOT / 'schedule/index.html').read_text()
