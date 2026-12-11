@@ -1,0 +1,720 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-12",
+  "membershipPeriod": "nov-2026-jan-2027",
+  "theme": "guy",
+  "startMinutes": 480,
+  "roundMinutes": 30,
+  "roundCount": 6,
+  "players": [
+    "p001",
+    "p005",
+    "p004",
+    "p008",
+    "p009",
+    "p006",
+    "guest-2026-12-12-01",
+    "guest-2026-12-12-02",
+    "guest-2026-12-12-03",
+    "guest-2026-12-12-04",
+    "guest-2026-12-12-05",
+    "guest-2026-12-12-06"
+  ],
+  "fixedPlayerIds": [
+    "p001",
+    "p005",
+    "p004",
+    "p008",
+    "p009",
+    "p006"
+  ],
+  "profiles": {
+    "p008": {
+      "memberType": "fixed",
+      "gender": "female",
+      "name": "박정민"
+    },
+    "guest-2026-12-12-03": {
+      "memberType": "guest",
+      "name": "이지현",
+      "gender": "female"
+    },
+    "guest-2026-12-12-04": {
+      "name": "권태경",
+      "gender": "female",
+      "memberType": "guest"
+    },
+    "guest-2026-12-12-02": {
+      "memberType": "guest",
+      "name": "임서진",
+      "gender": "female"
+    },
+    "guest-2026-12-12-05": {
+      "gender": "female",
+      "name": "추진영",
+      "memberType": "guest"
+    },
+    "guest-2026-12-12-01": {
+      "name": "송효종",
+      "gender": "male",
+      "memberType": "guest"
+    },
+    "p005": {
+      "gender": "male",
+      "memberType": "fixed",
+      "name": "이재원"
+    },
+    "p006": {
+      "memberType": "fixed",
+      "name": "조아라",
+      "gender": "female"
+    },
+    "guest-2026-12-12-06": {
+      "name": "장상현",
+      "memberType": "guest",
+      "gender": "male"
+    },
+    "p009": {
+      "name": "정가영",
+      "memberType": "fixed",
+      "gender": "female"
+    },
+    "p001": {
+      "name": "서명렬",
+      "gender": "male",
+      "memberType": "fixed"
+    },
+    "p004": {
+      "gender": "male",
+      "memberType": "fixed",
+      "name": "박세준"
+    }
+  },
+  "playerNames": [
+    "서명렬",
+    "이재원",
+    "박세준",
+    "박정민",
+    "정가영",
+    "조아라",
+    "송효종",
+    "임서진",
+    "이지현",
+    "권태경",
+    "추진영",
+    "장상현"
+  ],
+  "quotas": {
+    "guest-2026-12-12-04": 4,
+    "p008": 4,
+    "guest-2026-12-12-02": 4,
+    "guest-2026-12-12-03": 4,
+    "guest-2026-12-12-06": 4,
+    "p006": 4,
+    "p005": 4,
+    "guest-2026-12-12-05": 4,
+    "p009": 4,
+    "p004": 4,
+    "p001": 4,
+    "guest-2026-12-12-01": 4
+  },
+  "availability": {
+    "guest-2026-12-12-01": {
+      "to": 6,
+      "from": 0
+    },
+    "guest-2026-12-12-05": {
+      "from": 0,
+      "to": 6
+    },
+    "p008": {
+      "to": 6,
+      "from": 0
+    },
+    "guest-2026-12-12-06": {
+      "to": 5,
+      "from": 0
+    },
+    "p001": {
+      "to": 6,
+      "from": 0
+    },
+    "guest-2026-12-12-03": {
+      "to": 6,
+      "from": 1
+    },
+    "p004": {
+      "from": 0,
+      "to": 6
+    },
+    "p009": {
+      "from": 0,
+      "to": 6
+    },
+    "guest-2026-12-12-02": {
+      "from": 0,
+      "to": 5
+    },
+    "p006": {
+      "to": 6,
+      "from": 0
+    },
+    "p005": {
+      "to": 5,
+      "from": 0
+    },
+    "guest-2026-12-12-04": {
+      "to": 6,
+      "from": 0
+    }
+  },
+  "floorPlan": {
+    "p001": [
+      0,
+      1,
+      1,
+      0,
+      1,
+      1
+    ],
+    "p005": [
+      1,
+      0,
+      1,
+      1,
+      1,
+      0
+    ],
+    "p004": [
+      1,
+      1,
+      0,
+      1,
+      0,
+      1
+    ],
+    "p008": [
+      0,
+      2,
+      2,
+      0,
+      2,
+      2
+    ],
+    "p009": [
+      2,
+      0,
+      1,
+      2,
+      0,
+      2
+    ],
+    "p006": [
+      0,
+      2,
+      2,
+      0,
+      2,
+      1
+    ],
+    "guest-2026-12-12-01": [
+      1,
+      1,
+      0,
+      1,
+      1,
+      0
+    ],
+    "guest-2026-12-12-02": [
+      2,
+      2,
+      0,
+      2,
+      2,
+      0
+    ],
+    "guest-2026-12-12-03": [
+      0,
+      2,
+      1,
+      0,
+      2,
+      2
+    ],
+    "guest-2026-12-12-04": [
+      2,
+      0,
+      2,
+      2,
+      0,
+      1
+    ],
+    "guest-2026-12-12-05": [
+      2,
+      0,
+      2,
+      2,
+      0,
+      2
+    ],
+    "guest-2026-12-12-06": [
+      1,
+      1,
+      0,
+      1,
+      1,
+      0
+    ]
+  },
+  "genderPlayers": {
+    "male": [
+      "p001",
+      "p005",
+      "p004",
+      "guest-2026-12-12-01",
+      "guest-2026-12-12-06"
+    ],
+    "female": [
+      "p008",
+      "p009",
+      "p006",
+      "guest-2026-12-12-02",
+      "guest-2026-12-12-03",
+      "guest-2026-12-12-04",
+      "guest-2026-12-12-05"
+    ]
+  },
+  "lockedPairTargets": {
+    "p005|p009": 1
+  },
+  "lockedPairKeys": [
+    "p005|p009"
+  ],
+  "teamKeys": [
+    "p004|p005",
+    "guest-2026-12-12-01|guest-2026-12-12-06",
+    "guest-2026-12-12-04|p009",
+    "guest-2026-12-12-02|guest-2026-12-12-05",
+    "guest-2026-12-12-01|p001",
+    "guest-2026-12-12-06|p004",
+    "guest-2026-12-12-02|p008",
+    "guest-2026-12-12-03|p006",
+    "guest-2026-12-12-03|p001",
+    "p005|p009",
+    "guest-2026-12-12-05|p008",
+    "guest-2026-12-12-04|p006",
+    "guest-2026-12-12-06|p005",
+    "guest-2026-12-12-01|p004",
+    "guest-2026-12-12-02|p009",
+    "guest-2026-12-12-04|guest-2026-12-12-05",
+    "guest-2026-12-12-06|p001",
+    "guest-2026-12-12-01|p005",
+    "p006|p008",
+    "guest-2026-12-12-02|guest-2026-12-12-03",
+    "guest-2026-12-12-04|p001",
+    "p004|p006",
+    "guest-2026-12-12-03|p008",
+    "guest-2026-12-12-05|p009"
+  ],
+  "roundParticipants": {
+    "r1": [
+      "p004",
+      "p005",
+      "guest-2026-12-12-01",
+      "guest-2026-12-12-06",
+      "guest-2026-12-12-04",
+      "p009",
+      "guest-2026-12-12-02",
+      "guest-2026-12-12-05"
+    ],
+    "r2": [
+      "guest-2026-12-12-01",
+      "p001",
+      "guest-2026-12-12-06",
+      "p004",
+      "guest-2026-12-12-02",
+      "p008",
+      "guest-2026-12-12-03",
+      "p006"
+    ],
+    "r3": [
+      "guest-2026-12-12-03",
+      "p001",
+      "p005",
+      "p009",
+      "guest-2026-12-12-05",
+      "p008",
+      "guest-2026-12-12-04",
+      "p006"
+    ],
+    "r4": [
+      "guest-2026-12-12-06",
+      "p005",
+      "guest-2026-12-12-01",
+      "p004",
+      "guest-2026-12-12-02",
+      "p009",
+      "guest-2026-12-12-04",
+      "guest-2026-12-12-05"
+    ],
+    "r5": [
+      "guest-2026-12-12-06",
+      "p001",
+      "guest-2026-12-12-01",
+      "p005",
+      "p006",
+      "p008",
+      "guest-2026-12-12-02",
+      "guest-2026-12-12-03"
+    ],
+    "r6": [
+      "guest-2026-12-12-04",
+      "p001",
+      "p004",
+      "p006",
+      "guest-2026-12-12-03",
+      "p008",
+      "guest-2026-12-12-05",
+      "p009"
+    ]
+  },
+  "lockedPairs": [
+    {
+      "players": [
+        "p005",
+        "p009"
+      ],
+      "games": 1
+    }
+  ],
+  "allowPartnerRepeats": false,
+  "avoidConsecutiveRests": true,
+  "maxFloorChanges": 2,
+  "matches": {
+    "r1-f1": {
+      "date": "2026-12-12",
+      "round": 1,
+      "floor": 1,
+      "teamA": [
+        "p004",
+        "p005"
+      ],
+      "teamB": [
+        "guest-2026-12-12-01",
+        "guest-2026-12-12-06"
+      ],
+      "teamANames": [
+        "박세준",
+        "이재원"
+      ],
+      "teamBNames": [
+        "송효종",
+        "장상현"
+      ],
+      "fixedPlayerIds": [
+        "p004",
+        "p005"
+      ]
+    },
+    "r1-f2": {
+      "date": "2026-12-12",
+      "round": 1,
+      "floor": 2,
+      "teamA": [
+        "guest-2026-12-12-04",
+        "p009"
+      ],
+      "teamB": [
+        "guest-2026-12-12-02",
+        "guest-2026-12-12-05"
+      ],
+      "teamANames": [
+        "권태경",
+        "정가영"
+      ],
+      "teamBNames": [
+        "임서진",
+        "추진영"
+      ],
+      "fixedPlayerIds": [
+        "p009"
+      ]
+    },
+    "r2-f1": {
+      "date": "2026-12-12",
+      "round": 2,
+      "floor": 1,
+      "teamA": [
+        "guest-2026-12-12-01",
+        "p001"
+      ],
+      "teamB": [
+        "guest-2026-12-12-06",
+        "p004"
+      ],
+      "teamANames": [
+        "송효종",
+        "서명렬"
+      ],
+      "teamBNames": [
+        "장상현",
+        "박세준"
+      ],
+      "fixedPlayerIds": [
+        "p001",
+        "p004"
+      ]
+    },
+    "r2-f2": {
+      "date": "2026-12-12",
+      "round": 2,
+      "floor": 2,
+      "teamA": [
+        "guest-2026-12-12-02",
+        "p008"
+      ],
+      "teamB": [
+        "guest-2026-12-12-03",
+        "p006"
+      ],
+      "teamANames": [
+        "임서진",
+        "박정민"
+      ],
+      "teamBNames": [
+        "이지현",
+        "조아라"
+      ],
+      "fixedPlayerIds": [
+        "p008",
+        "p006"
+      ]
+    },
+    "r3-f1": {
+      "date": "2026-12-12",
+      "round": 3,
+      "floor": 1,
+      "teamA": [
+        "guest-2026-12-12-03",
+        "p001"
+      ],
+      "teamB": [
+        "p005",
+        "p009"
+      ],
+      "teamANames": [
+        "이지현",
+        "서명렬"
+      ],
+      "teamBNames": [
+        "이재원",
+        "정가영"
+      ],
+      "fixedPlayerIds": [
+        "p001",
+        "p005",
+        "p009"
+      ]
+    },
+    "r3-f2": {
+      "date": "2026-12-12",
+      "round": 3,
+      "floor": 2,
+      "teamA": [
+        "guest-2026-12-12-05",
+        "p008"
+      ],
+      "teamB": [
+        "guest-2026-12-12-04",
+        "p006"
+      ],
+      "teamANames": [
+        "추진영",
+        "박정민"
+      ],
+      "teamBNames": [
+        "권태경",
+        "조아라"
+      ],
+      "fixedPlayerIds": [
+        "p008",
+        "p006"
+      ]
+    },
+    "r4-f1": {
+      "date": "2026-12-12",
+      "round": 4,
+      "floor": 1,
+      "teamA": [
+        "guest-2026-12-12-06",
+        "p005"
+      ],
+      "teamB": [
+        "guest-2026-12-12-01",
+        "p004"
+      ],
+      "teamANames": [
+        "장상현",
+        "이재원"
+      ],
+      "teamBNames": [
+        "송효종",
+        "박세준"
+      ],
+      "fixedPlayerIds": [
+        "p005",
+        "p004"
+      ]
+    },
+    "r4-f2": {
+      "date": "2026-12-12",
+      "round": 4,
+      "floor": 2,
+      "teamA": [
+        "guest-2026-12-12-02",
+        "p009"
+      ],
+      "teamB": [
+        "guest-2026-12-12-04",
+        "guest-2026-12-12-05"
+      ],
+      "teamANames": [
+        "임서진",
+        "정가영"
+      ],
+      "teamBNames": [
+        "권태경",
+        "추진영"
+      ],
+      "fixedPlayerIds": [
+        "p009"
+      ]
+    },
+    "r5-f1": {
+      "date": "2026-12-12",
+      "round": 5,
+      "floor": 1,
+      "teamA": [
+        "guest-2026-12-12-06",
+        "p001"
+      ],
+      "teamB": [
+        "guest-2026-12-12-01",
+        "p005"
+      ],
+      "teamANames": [
+        "장상현",
+        "서명렬"
+      ],
+      "teamBNames": [
+        "송효종",
+        "이재원"
+      ],
+      "fixedPlayerIds": [
+        "p001",
+        "p005"
+      ]
+    },
+    "r5-f2": {
+      "date": "2026-12-12",
+      "round": 5,
+      "floor": 2,
+      "teamA": [
+        "p006",
+        "p008"
+      ],
+      "teamB": [
+        "guest-2026-12-12-02",
+        "guest-2026-12-12-03"
+      ],
+      "teamANames": [
+        "조아라",
+        "박정민"
+      ],
+      "teamBNames": [
+        "임서진",
+        "이지현"
+      ],
+      "fixedPlayerIds": [
+        "p006",
+        "p008"
+      ]
+    },
+    "r6-f1": {
+      "date": "2026-12-12",
+      "round": 6,
+      "floor": 1,
+      "teamA": [
+        "guest-2026-12-12-04",
+        "p001"
+      ],
+      "teamB": [
+        "p004",
+        "p006"
+      ],
+      "teamANames": [
+        "권태경",
+        "서명렬"
+      ],
+      "teamBNames": [
+        "박세준",
+        "조아라"
+      ],
+      "fixedPlayerIds": [
+        "p001",
+        "p004",
+        "p006"
+      ]
+    },
+    "r6-f2": {
+      "date": "2026-12-12",
+      "round": 6,
+      "floor": 2,
+      "teamA": [
+        "guest-2026-12-12-03",
+        "p008"
+      ],
+      "teamB": [
+        "guest-2026-12-12-05",
+        "p009"
+      ],
+      "teamANames": [
+        "이지현",
+        "박정민"
+      ],
+      "teamBNames": [
+        "추진영",
+        "정가영"
+      ],
+      "fixedPlayerIds": [
+        "p008",
+        "p009"
+      ]
+    }
+  },
+  "quality": {
+    "unevenDoubles": 0,
+    "avoidableLongRuns": 1,
+    "forcedLongRuns": 0,
+    "opponentExcess": 1,
+    "typeImbalance": 4.514,
+    "historyDiversityCost": 21.5,
+    "floorChanges": 6,
+    "candidates": 1,
+    "attemptedCandidates": 1,
+    "timedOut": false,
+    "historyCoverage": {
+      "dates": [],
+      "count": 0,
+      "weeks": 12,
+      "staticCount": 0,
+      "liveCount": 0,
+      "liveStatus": "unavailable",
+      "ignoredDates": [
+        "2026-10-03",
+        "2026-10-10",
+        "2026-10-17"
+      ]
+    }
+  }
+}
