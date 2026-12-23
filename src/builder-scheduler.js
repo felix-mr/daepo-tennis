@@ -163,6 +163,17 @@ const builderScheduler = (() => {
       return { ids: !input.allowFixedUnevenDoubles && input.profiles[entry.players[1]].gender === gender && pool.length === 4 ? pool : entry.players, count: targets.get(M.key(entry.players)) };
     });
     const vectors = capacityVectors(slots / 4, Math.min(2, Math.floor(ids.length / 4)), random);
+    // Optional exact 혼복 count (남복/여복 follow from the quotas). Like history,
+    // this steers generation only and is not part of the saved schedule.
+    const mixedTarget = Number.isInteger(raw.mixedMatches) ? raw.mixedMatches : null;
+    if (mixedTarget !== null && !M.typeMixes(input).some(mix => mix.mixed === mixedTarget)) throw Error('선택한 경기 종류 비율은 현재 참석자·경기 수로 만들 수 없어요. 비율을 다시 선택해 주세요.');
+    // 혼복 courts possible in one round, from its number of players and women.
+    const mixedRange = (size, women) => {
+      const men = size - women;
+      if (women % 2) return [0, 0];
+      if (women % 4) return [1, 1];
+      return [0, size === 8 && women === 4 && men === 4 ? 2 : 0];
+    };
     let nodes = 0, timedOut = false;
     const coverCache = new Map();
     const getCovers = active => {
@@ -175,7 +186,11 @@ const builderScheduler = (() => {
     };
     function arrange(activeRows) {
       const partnerCounts = new Map(), lastFloor = {}, moves = {}, mixed = {}, kinds = {}, opponents = new Map();
-      const output = []; let arrangementNodes = 0;
+      const output = []; let arrangementNodes = 0, mixedCourts = 0;
+      const ranges = activeRows.map(row => mixedRange(row.length, row.filter(id => input.profiles[id].gender === 'female').length));
+      const later = r => ranges.slice(r).reduce(([lo, hi], [a, b]) => [lo + a, hi + b], [0, 0]);
+      const reachable = (r, count) => { const [lo, hi] = later(r); return count + lo <= mixedTarget && mixedTarget <= count + hi; };
+      if (mixedTarget !== null && !reachable(0, 0)) return null;
       function round(r) {
         if (clock() >= deadline) { timedOut = true; return null; }
         if (++arrangementNodes > 250) return null;
@@ -186,12 +201,13 @@ const builderScheduler = (() => {
         if (!activeRows[r].length) { output.push([[], [], [], []]); const found = round(r + 1); output.pop(); return found; }
         const candidates = [];
         for (const teams of getCovers(activeRows[r])) {
-          let cost = random() * 6, uneven = 0, excess = 0, valid = true;
+          let cost = random() * 6, uneven = 0, excess = 0, mixedNow = 0, valid = true;
           for (let floor = 0; floor < 2 && valid; floor++) {
             const a = teams[floor * 2], b = teams[floor * 2 + 1];
             if (!a.length) continue;
             const kind = M.type(a, b, input.profiles, input);
             if (kind === '잡복') uneven++;
+            if (kind === '혼복') mixedNow++;
             for (const pair of [a, b]) {
               const previous = partnerCounts.get(M.key(pair)) || 0;
               if (previous && !input.allowPartnerRepeats && !(limits.has(M.key(pair)) && previous < limits.get(M.key(pair)))) { valid = false; break; }
@@ -215,17 +231,18 @@ const builderScheduler = (() => {
               cost += rematchCost(prior, k === forcedMixedKey) * 2 + (history.opponent[k] || 0) * 10;
             }
           }
+          if (valid && mixedTarget !== null && !reachable(r + 1, mixedCourts + mixedNow)) valid = false;
           if (valid && input.lockedPairs.some(entry => {
             const k = M.key(entry.players), used = partnerCounts.get(k) || 0;
             const playsNow = teams.some(pair => pair.length && M.key(pair) === k) ? 1 : 0;
             const possibleLater = activeRows.slice(r + 1).filter(row => entry.players.every(id => row.includes(id))).length;
             return used + playsNow > targets.get(k) || used + playsNow + possibleLater < targets.get(k);
           })) valid = false;
-          if (valid) candidates.push({ teams, cost, uneven, excess });
+          if (valid) candidates.push({ teams, cost, uneven, excess, mixedNow });
         }
         candidates.sort((a, b) => a.uneven - b.uneven || a.excess - b.excess || a.cost - b.cost);
-        for (const { teams } of candidates.slice(0, 18)) {
-          nodes++;
+        for (const { teams, mixedNow } of candidates.slice(0, 18)) {
+          nodes++; mixedCourts += mixedNow;
           const before = { floor: { ...lastFloor }, moves: { ...moves }, mixed: { ...mixed }, kinds: structuredClone(kinds) };
           const changedPairs = [], changedOpponents = [];
           for (let floor = 0; floor < 2; floor++) {
@@ -245,6 +262,7 @@ const builderScheduler = (() => {
           const found = round(r + 1);
           output.pop();
           if (found) return found;
+          mixedCourts -= mixedNow;
           for (const object of [lastFloor, moves, mixed, kinds]) for (const k of Object.keys(object)) delete object[k];
           Object.assign(lastFloor, before.floor); Object.assign(moves, before.moves); Object.assign(mixed, before.mixed); Object.assign(kinds, before.kinds);
           for (const k of changedPairs) partnerCounts.set(k, partnerCounts.get(k) - 1);
@@ -315,7 +333,7 @@ const builderScheduler = (() => {
       return null;
     };
     let result = null, bestQuality = null, candidates = 0;
-    const maxCandidates = Math.max(1, Math.min(64, options.maxCandidates ?? 24));
+    const maxCandidates = Math.max(1, Math.min(64, options.maxCandidates ?? (mixedTarget === null ? 24 : 64)));
     const seen = new Set();
     while (candidates < maxCandidates && clock() < deadline) {
       const candidate = run();
@@ -330,6 +348,7 @@ const builderScheduler = (() => {
       }
       if (!vectors.length || timedOut) break;
     }
+    if (!result && mixedTarget !== null) throw Error('선택한 경기 종류 비율로는 대진을 찾지 못했어요. 비율을 자동으로 바꾸거나 고정 페어·참석 시간·휴식 조건을 조정해 주세요.');
     if (!result) throw Error(timedOut ? '시간 안에 조건에 맞는 대진을 찾지 못했어요. 다시 만들거나 경기 수·휴식 조건을 조정해 주세요.' : '참석 시간·경기 수·성별 구성을 확인해 주세요. 이 조건으로 대진을 찾지 못했습니다.');
     result.searchNodes = nodes;
     result.quality = { ...bestQuality, candidates: seen.size, attemptedCandidates: candidates, timedOut,

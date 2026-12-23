@@ -12,3 +12,4 @@
 body[data-concept] .quality-chips li{background:var(--concept-surface)}
 body[data-concept] .quality-chips li.warn{background:color-mix(in srgb,#d9a441 18%,var(--concept-surface));border-color:#d9a441}
 body[data-concept] .quality-chips li.warn b,body[data-concept] .skew-note{color:#f2c46b}
+.type-mix{margin:14px 0}.type-mix label{display:grid;gap:6px;font-weight:700}.type-mix select{width:100%;max-width:420px}.type-mix .hint{margin:6px 0 0}
