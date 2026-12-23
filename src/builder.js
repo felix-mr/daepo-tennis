@@ -7,7 +7,7 @@ const previewKey = 'daepo-builder-preview-v1';
 let liveHistoryStatus = 'loading';
 let state, draft = null, worker = null, connected = false, saving = false, unsubscribe = null;
 let confirmed = new Map(), connectionAttempt = 0, storageAvailable = true, fillCache = null;
-const fresh = () => ({ date: builderModel.nextSaturday(), theme: '', selected: [], guests: {}, availability: {}, quotas: {}, pairs: [], avoidRests: true, repeats: false, allowFixedUnevenDoubles: false, fillCourts: true, bonusIds: [], bonusManual: false });
+const fresh = () => ({ date: builderModel.nextSaturday(), theme: '', selected: [], guests: {}, availability: {}, quotas: {}, pairs: [], avoidRests: true, repeats: false, allowFixedUnevenDoubles: false, fillCourts: true, bonusIds: [], bonusManual: false, mixedMatches: null });
 function roster() {
   const period = builderModel.periodForDate(state.date, builderData.memberships);
   return period ? builderData.memberships[period].memberIds.filter(id => builderData.players[id]) : [];
@@ -121,6 +121,21 @@ function renderOptions() {
   $('add-pair').disabled = ids.length < 4;
   $('pairs').innerHTML = state.pairs.map((entry, i) => '<div class="pair-chip"><span>' + entry.players.map(id => esc(playerLabel(id))).join(' · ') + ' · ' + (profile(entry.players[0]).gender === profile(entry.players[1]).gender ? (profile(entry.players[0]).gender === 'male' ? '남복' : '여복') : '혼복') + ' · ' + (entry.games === 'all' ? '전체 경기' : entry.games + '경기') + '</span><button type="button" class="remove-button" data-remove-pair="' + i + '" aria-label="' + entry.players.map(id => esc(playerLabel(id))).join(' · ') + ' 페어 삭제">×</button></div>').join('');
 }
+// Offer only splits this roster can actually play. A choice that no longer fits
+// (attendance or game counts changed) returns to automatic and says so.
+function renderTypeMix() {
+  const ids = selected(), members = roster();
+  const mixes = ids.length < 4 ? [] : builderModel.typeMixes({ players: ids, fixedPlayerIds: ids.filter(id => members.includes(id)),
+    profiles: Object.fromEntries(ids.map(id => [id, profile(id)])), quotas: quotas(), lockedPairs: state.pairs,
+    allowPartnerRepeats: state.repeats, allowFixedUnevenDoubles: state.allowFixedUnevenDoubles });
+  const dropped = state.mixedMatches !== null && !mixes.some(mix => mix.mixed === state.mixedMatches);
+  if (dropped) state.mixedMatches = null;
+  $('type-mix').innerHTML = '<option value="">자동 (추천)</option>' + mixes.map(mix => '<option value="' + mix.mixed + '">남복 ' + mix.men + ' · 혼복 ' + mix.mixed + ' · 여복 ' + mix.women + '</option>').join('');
+  $('type-mix').value = state.mixedMatches === null ? '' : String(state.mixedMatches);
+  $('type-mix').disabled = !mixes.length;
+  $('type-mix-note').textContent = (dropped ? '참석자나 조건이 바뀌어 비율을 자동으로 되돌렸어요. ' : '')
+    + (state.allowFixedUnevenDoubles ? '잡복을 허용하면 비율을 지정할 수 없습니다.' : '특정 비율이 필요할 때만 고르세요. 현재 인원·경기 수로 가능한 조합만 표시합니다.');
+}
 function tidy() {
   state.selected = selected();
   const ids = new Set(state.selected);
@@ -145,7 +160,7 @@ function render() {
   const ids = selected(), males = ids.filter(id => profile(id).gender === 'male').length;
   $('selection-summary').textContent = '참석 ' + ids.length + '명 · 남자 ' + males + ' · 여자 ' + (ids.length - males) + (ids.length < 4 ? ' · 4명 이상 선택해 주세요.' : ids.length > 16 ? ' · 16명 이내로 선택해 주세요.' : '');
   $('avoid-rests').checked = state.avoidRests; $('allow-repeats').checked = state.repeats; $('allow-fixed-uneven-doubles').checked = state.allowFixedUnevenDoubles;
-  renderOptions(); $('fill-courts').checked=state.fillCourts;
+  renderOptions(); renderTypeMix(); $('fill-courts').checked=state.fillCourts;
   $('fill-summary').textContent=ids.length>=4 ? fillText() : '4명 이상 선택하면 추가 경기 대상을 추첨합니다.';
   $('redraw-bonus').hidden=!state.fillCourts || ids.length>=12 || !state.bonusIds.length;
   renderHistory(); updateButtons(); persist();
@@ -218,7 +233,7 @@ function preview(doc) {
 function generate() {
   try {
     message(''); const input = inputOf();
-    input.history = historyOf();
+    input.history = historyOf(); input.mixedMatches = state.mixedMatches;
     if (builderData.legacyDates.includes(input.date) || confirmed.has(input.date)) throw Error('이미 확정된 날짜의 대진은 바꾸지 않습니다.');
     if (worker) worker.terminate();
     draft = null; persist(); $('preview-warning').textContent = '새 대진을 찾는 중…'; const url = URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' }));
@@ -310,6 +325,7 @@ document.addEventListener('change', event => {
     const id = field.dataset.from || field.dataset.to; state.availability[id] = { ...available(id), [field.dataset.from ? 'from' : 'to']: Number(field.value) };
   } else if (field.id === 'theme') state.theme = field.value;
   else if (field.id === 'theme-series') state.theme=Object.entries(builderData.themes).find(([,t])=>(t.seriesId || 'club')===field.value)?.[0] || 'club';
+  else if (field.id === 'type-mix') state.mixedMatches = field.value === '' ? null : Number(field.value);
   else if (field.id === 'fill-courts') state.fillCourts=field.checked;
   else if (field.id === 'avoid-rests') state.avoidRests = field.checked;
   else if (field.id === 'allow-repeats') state.repeats = field.checked;
@@ -360,6 +376,7 @@ let storedDraft = false;
 try { const saved = JSON.parse(localStorage.getItem(storageKey)); storedDraft = !!saved; if (saved && builderModel.validDate(saved.date) && Array.isArray(saved.selected) && saved.guests && typeof saved.guests === 'object' && Array.isArray(saved.pairs) && saved.pairs.every(entry=>entry && Array.isArray(entry.players))) state = { ...state, ...saved }; } catch {}
 // Only an explicit boolean opt-in permits uneven doubles in restored drafts.
 state.allowFixedUnevenDoubles = state.allowFixedUnevenDoubles === true;
+if (!Number.isInteger(state.mixedMatches)) state.mixedMatches = null;
 if (!storedDraft) state.selected = roster();
 const requestedDate=new URL(location.href).searchParams.get('date');
 if(builderModel.validDate(requestedDate || '') && requestedDate!==state.date){state=fresh();state.date=requestedDate;state.selected=roster();fillCache=null;}

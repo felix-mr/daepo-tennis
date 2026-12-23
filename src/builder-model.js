@@ -148,6 +148,26 @@ const builderModel = (() => {
       && fixed.filter(id => input.profiles[id].gender === 'male').length >= 3;
     return canPlayUneven ? null : key(women);
   }
+  // Every 남복/혼복/여복 split that uses all personal quotas exactly. Men fill
+  // 4 slots of 남복 and 2 of 혼복 (women likewise), so choosing the 혼복 count
+  // fixes the other two. 잡복 breaks that identity, so it has no fixed splits.
+  function typeMixes(input) {
+    if (input.allowFixedUnevenDoubles === true) return [];
+    const group = gender => input.players.filter(id => input.profiles[id].gender === gender);
+    const slots = ids => ids.reduce((sum, id) => sum + input.quotas[id], 0);
+    const men = group('male'), women = group('female'), out = [];
+    // Without partner repeats each same-gender pair plays once, plus extra locked games.
+    const limits = repeatLimits(input);
+    const teams = (a, b) => a.flatMap((x, i) => (a === b ? a.slice(i + 1) : b).map(y => limits.get(key([x, y])) || 1)).reduce((sum, n) => sum + n, 0);
+    const enough = (count, a, b) => !count || input.allowPartnerRepeats || count * 2 <= teams(a, b);
+    for (let mixed = 0; mixed * 2 <= Math.min(slots(men), slots(women)); mixed++) {
+      const m = (slots(men) - mixed * 2) / 4, w = (slots(women) - mixed * 2) / 4;
+      if (!Number.isInteger(m) || !Number.isInteger(w)) continue;
+      if ((m && men.length < 4) || (w && women.length < 4) || (mixed && Math.min(men.length, women.length) < 2)) continue;
+      if (enough(m, men, men) && enough(w, women, women) && enough(mixed, men, women)) out.push({ men: m, mixed, women: w });
+    }
+    return out;
+  }
   const lockedTargets = input => new Map(input.lockedPairs.map(entry => [key(entry.players), entry.games === 'all' ? input.quotas[entry.players[0]] : entry.games]));
   function repeatLimits(input) {
     const limits = lockedTargets(input);
@@ -315,6 +335,6 @@ const builderModel = (() => {
       frequentOpponents: [...opponents.values()].filter(entry => entry.games >= 3)
         .sort((a,b) => b.games - a.games || key(a.players).localeCompare(key(b.players))) };
   }
-  return { time, minute, today, nextSaturday, validDate, periodForDate, name, validateName, displayName, guestId, allocate, fillCourts, key, type, forcedMixedOpponentKey, lockedTargets, repeatLimits, effectiveWindow, validateInput, validateDocument, documentOf, summary };
+  return { time, minute, today, nextSaturday, validDate, periodForDate, name, validateName, displayName, guestId, allocate, fillCourts, key, type, forcedMixedOpponentKey, typeMixes, lockedTargets, repeatLimits, effectiveWindow, validateInput, validateDocument, documentOf, summary };
 })();
 if (typeof module !== 'undefined') module.exports = builderModel;
